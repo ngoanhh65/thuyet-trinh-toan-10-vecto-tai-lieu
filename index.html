@@ -87,14 +87,15 @@ const tocLinks=[...document.querySelectorAll('#toc a')];
 $('reader-toc').innerHTML=tocLinks.filter(a=>!a.classList.contains('sub')).map(a=>'<p><a style="color:#315b43;font-size:12px;text-decoration:none" href="'+a.getAttribute('href')+'">'+a.textContent+'</a></p>').join('');
 let currentId='start';
 const sections=[...document.querySelectorAll('.chapter')];
-const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){currentId=entry.target.id;$('current-heading').textContent=entry.target.querySelector('h2')?.textContent||entry.target.id;let activeLink=tocLinks.find(a=>a.getAttribute('href')==='#'+currentId);tocLinks.forEach(a=>a.classList.toggle('active',a===activeLink));updateJourney()}})},{rootMargin:'-18% 0px -65% 0px'});
-sections.forEach(s=>observer.observe(s));
+const headingNodes=[...article.querySelectorAll('.chapter h2,.chapter h3[id]')];
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){const node=entry.target;currentId=node.id||node.closest('.chapter').id;$('current-heading').textContent=node.textContent;let activeLink=tocLinks.find(a=>a.getAttribute('href')==='#'+currentId);tocLinks.forEach(a=>a.classList.toggle('active',a===activeLink));updateJourney()}})},{rootMargin:'-18% 0px -68% 0px'});
+headingNodes.forEach(s=>observer.observe(s));
 const stageInfo=[
 {ids:['start','bai7'],caption:'Một mũi tên có điểm đầu, điểm cuối và hướng xác định.',svg:'<path d="M30 120L205 35" stroke="#f0d477" stroke-width="5"/><path d="M185 35L207 33L202 55" stroke="#f0d477" stroke-width="5" fill="none"/><circle cx="30" cy="120" r="5" fill="#eeb7a5"/><circle cx="205" cy="35" r="5" fill="#c4dfc7"/>'},
 {ids:['bai8','bai9'],caption:'Ghép hai hành trình, đảo hướng hoặc thay đổi độ dài vectơ.',svg:'<path d="M25 120L115 120L205 40" stroke="#c4dfc7" stroke-width="5" fill="none"/><path d="M185 40L207 38L203 60" stroke="#f0d477" stroke-width="5" fill="none"/><path d="M25 120L205 40" stroke="#f0d477" stroke-width="3" stroke-dasharray="6 5"/>'},
 {ids:['bai10','bai11','assistant','quiz','summary'],caption:'Đọc độ dịch chuyển qua tọa độ và kết nối hai vectơ bằng góc.',svg:'<path d="M25 125H220M45 140V15" stroke="#c4dfc7" stroke-width="2"/><path d="M55 110L180 40" stroke="#f0d477" stroke-width="5"/><path d="M180 40L164 43L171 56" stroke="#f0d477" stroke-width="4" fill="none"/><path d="M55 110V40H180" stroke="#eeb7a5" stroke-width="2" stroke-dasharray="5 5"/>'}
 ];
-function updateJourney(){let idx=stageInfo.findIndex(s=>s.ids.includes(currentId));if(idx<0)idx=0;document.querySelectorAll('.journey-stage').forEach((el,i)=>el.classList.toggle('active',i===idx));$('journey-caption').textContent=stageInfo[idx].caption;$('journey-art').innerHTML='<svg viewBox="0 0 250 150">'+stageInfo[idx].svg+'</svg>'}
+function updateJourney(){let sectionId=document.getElementById(currentId)?.closest('.chapter')?.id||currentId;let idx=stageInfo.findIndex(s=>s.ids.includes(sectionId));if(idx<0)idx=0;document.querySelectorAll('.journey-stage').forEach((el,i)=>el.classList.toggle('active',i===idx));$('journey-caption').textContent=stageInfo[idx].caption;$('journey-art').innerHTML='<svg viewBox="0 0 250 150">'+stageInfo[idx].svg+'</svg>'}
 updateJourney();
 
 // Selection marking: saved locally on this browser only.

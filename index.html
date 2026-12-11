@@ -13,6 +13,31 @@
 @media(max-width:1150px){.layout{grid-template-columns:230px minmax(0,1fr)}.journey{display:none}}
 @media(max-width:760px){.layout{display:block;padding:15px 12px 65px}.sidebar{display:none}.hero{padding:48px 23px}.hero-art{opacity:.18;right:-5%;top:10%;width:60vw}.topbar{padding:10px 13px}.brand{font-size:22px}.top-actions button{padding:8px 9px;font-size:11px}.chapter{padding:22px 19px;margin-bottom:16px}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}.assistant-input{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* REBUILT READING LAYOUT: no fixed left table of contents */
+.sidebar{display:none!important}
+.layout{grid-template-columns:minmax(0,1fr) 250px;gap:22px;max-width:1320px}
+.chapter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:clamp(18px,3vw,34px);background:#fffdf6}
+.chapter:before{top:20px;bottom:20px}
+.chapter>.chapter-kicker,.chapter>h2,.chapter>h3,.chapter>.tip,.chapter>.mistake,.chapter>.quiz-box,.chapter>.assistant-box,.chapter>p:first-of-type{grid-column:1/-1}
+.chapter>p:not(:first-of-type){margin:0;background:#f7f3e7;border:1px solid #e8e0cd;border-radius:13px;padding:14px}
+.chapter>.formula-card,.chapter>.example,.chapter>.figure,.chapter>.mini-card{margin:0;height:100%;border-radius:14px}
+.chapter>.two,.chapter>.three{grid-column:1/-1;align-items:stretch}
+.chapter>.two>* ,.chapter>.three>*{height:100%}
+.chapter>h3{padding:11px 14px;margin:5px 0 0;background:#eaf0e4;border-radius:11px;border-left:4px solid #d8b64d}
+.chapter>.tip,.chapter>.mistake{margin:4px 0}
+.chapter .formula-card{box-shadow:0 5px 15px #304d390c;transition:transform .25s,box-shadow .25s}
+.chapter .formula-card:hover,.chapter .mini-card:hover,.chapter .example:hover{transform:translateY(-4px);box-shadow:0 12px 24px #304d3915}
+.chapter > *{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
+.chapter > *.revealed{opacity:1;transform:translateY(0)}
+.chapter > *:nth-child(2){transition-delay:.04s}.chapter > *:nth-child(3){transition-delay:.09s}.chapter > *:nth-child(4){transition-delay:.14s}.chapter > *:nth-child(5){transition-delay:.19s}.chapter > *:nth-child(6){transition-delay:.24s}
+.hero .hero-inner>*{animation:heroRise .8s both}
+.hero .hero-inner>*:nth-child(2){animation-delay:.12s}.hero .hero-inner>*:nth-child(3){animation-delay:.22s}.hero .hero-inner>*:nth-child(4){animation-delay:.32s}
+@keyframes heroRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.reader-panel h4:nth-of-type(2),#reader-toc{display:none!important}
+@media(max-width:1150px){.layout{grid-template-columns:minmax(0,1fr) 220px}.journey{display:block}}
+@media(max-width:760px){.layout{display:block;padding:15px 12px 65px}.sidebar{display:none!important}.journey{display:none}.chapter{display:grid;grid-template-columns:1fr;padding:20px 17px}.chapter>.chapter-kicker,.chapter>h2,.chapter>h3,.chapter>.tip,.chapter>.mistake,.chapter>.quiz-box,.chapter>.assistant-box,.chapter>p:first-of-type,.chapter>.two,.chapter>.three{grid-column:1}.chapter>p:not(:first-of-type){padding:12px}.chapter>*{transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){.chapter>*{opacity:1;transform:none;transition:none}.hero .hero-inner>*{animation:none}}
 </style>
 </head>
 <body>
@@ -145,4 +170,19 @@ quizRoot.addEventListener('change',()=>{const n=quiz.filter((q,i)=>quizRoot.quer
 $('grade').onclick=()=>{const missing=quiz.map((q,i)=>i).filter(i=>!quizRoot.querySelector('input[name="q'+i+'"]:checked'));if(missing.length){$('quiz-status').textContent='Còn thiếu câu '+missing.map(i=>i+1).join(', ')+'. Hãy trả lời đủ 12 câu rồi chấm điểm nhé.';quizRoot.querySelector('input[name="q'+missing[0]+'"]')?.scrollIntoView({behavior:'smooth',block:'center'});return}let score=0;quiz.forEach((q,i)=>{const chosen=+quizRoot.querySelector('input[name="q'+i+'"]:checked').value;const ok=chosen===q[2];if(ok)score++;const d=quizRoot.children[i];d.style.borderLeft=ok?'4px solid #56a777':'4px solid #d58f76';let old=d.querySelector('.explain');if(old)old.remove();const p=document.createElement('p');p.className='explain '+(ok?'right':'wrong');p.textContent=(ok?'✓ Đúng. ':'✗ Chưa đúng. ')+q[3]+' Đáp án: '+String.fromCharCode(65+q[2])+'.';d.appendChild(p)});$('quiz-result').style.display='block';$('quiz-result').innerHTML='<h3>Kết quả: '+score+'/12 câu ('+Math.round(score/12*100)+'%)</h3><p>'+(score>=10?'Rất tốt! Bạn đã nắm vững phần lớn kiến thức.':score>=7?'Khá ổn! Hãy xem lại các câu có giải thích màu đỏ.':'Đừng vội nản — hãy đọc lại phần lý thuyết rồi thử lần nữa.')+'</p>';$('quiz-status').textContent='Đã chấm xong. Đáp án và giải thích được hiển thị dưới từng câu.';$('retry').style.display='inline-block';$('grade').disabled=true};
 $('retry').onclick=()=>{quizRoot.querySelectorAll('input').forEach(i=>i.checked=false);quizRoot.querySelectorAll('.explain').forEach(e=>e.remove());quizRoot.querySelectorAll('.quiz-question').forEach(d=>d.style.borderLeft='');$('quiz-result').style.display='none';$('retry').style.display='none';$('grade').disabled=false;$('quiz-status').textContent='Đã trả lời 0 / 12 câu.';document.getElementById('quiz').scrollIntoView({behavior:'smooth'})};
 $('backtop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+/* Scroll reveal: reveal each knowledge tile only as it enters the reading area. */
+(function(){
+ const revealItems=[...document.querySelectorAll('.chapter > *')];
+ if(!('IntersectionObserver' in window)){revealItems.forEach(el=>el.classList.add('revealed'));return;}
+ const revealObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+     if(entry.isIntersecting){
+       entry.target.classList.add('revealed');
+       revealObserver.unobserve(entry.target);
+     }
+   });
+ },{rootMargin:'0px 0px -8% 0px',threshold:0.08});
+ revealItems.forEach(el=>revealObserver.observe(el));
+})();
 </script></body></html>
